@@ -1,0 +1,91 @@
+version: "3.9"
+
+networks:
+  mongo-cluster:
+    driver: bridge
+
+services:
+
+  # ===== CONFIG SERVER REPLICA SET =====
+  configsvr1:
+    image: mongo:6.0
+    container_name: configsvr1
+    command: mongod --replSet configReplSet --configsvr --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  configsvr2:
+    image: mongo:6.0
+    container_name: configsvr2
+    command: mongod --replSet configReplSet --configsvr --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  configsvr3:
+    image: mongo:6.0
+    container_name: configsvr3
+    command: mongod --replSet configReplSet --configsvr --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  # ===== SHARD 1 REPLICA SET =====
+  shard1a:
+    image: mongo:6.0
+    container_name: shard1a
+    command: mongod --shardsvr --replSet shard1ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  shard1b:
+    image: mongo:6.0
+    container_name: shard1b
+    command: mongod --shardsvr --replSet shard1ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  shard1c:
+    image: mongo:6.0
+    container_name: shard1c
+    command: mongod --shardsvr --replSet shard1ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  # ===== SHARD 2 REPLICA SET =====
+  shard2a:
+    image: mongo:6.0
+    container_name: shard2a
+    command: mongod --shardsvr --replSet shard2ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  shard2b:
+    image: mongo:6.0
+    container_name: shard2b
+    command: mongod --shardsvr --replSet shard2ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  shard2c:
+    image: mongo:6.0
+    container_name: shard2c
+    command: mongod --shardsvr --replSet shard2ReplSet --port 27017 --bind_ip_all
+    networks:
+      - mongo-cluster
+
+  # ===== MONGOS ROUTER =====
+  mongos:
+    image: mongo:6.0
+    container_name: mongos-router
+    command: >
+      mongos
+      --configdb configReplSet/configsvr1:27017,configsvr2:27017,configsvr3:27017
+      --bind_ip_all
+      --port 27017
+    depends_on:
+      - configsvr1
+      - configsvr2
+      - configsvr3
+    ports:
+      - "27017:27017" # connect từ host
+    networks:
+      - mongo-cluster
